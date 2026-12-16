@@ -1,11 +1,51 @@
 import json
 import os
+import threading
 import time
 from functools import lru_cache
 import httpx
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
+_usage_local = threading.local()
+
+
+def reset_usage_tracker() -> None:
+    """Reset per-thread LLM call, token, and latency counters."""
+    _usage_local.stats = {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "api_latency_s": 0.0,
+    }
+
+
+def get_usage_tracker() -> dict:
+    """Return a copy of the current thread's accumulated LLM usage stats."""
+    stats = getattr(_usage_local, "stats", None)
+    if stats is None:
+        return {
+            "calls": 0,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "api_latency_s": 0.0,
+        }
+    return dict(stats)
+
+
+def _record_usage(prompt_tokens: int, completion_tokens: int, total_tokens: int, latency_s: float) -> None:
+    stats = getattr(_usage_local, "stats", None)
+    if stats is None:
+        reset_usage_tracker()
+        stats = _usage_local.stats
+    stats["calls"] += 1
+    stats["prompt_tokens"] += int(prompt_tokens or 0)
+    stats["completion_tokens"] += int(completion_tokens or 0)
+    stats["total_tokens"] += int(total_tokens or (prompt_tokens + completion_tokens))
+    stats["api_latency_s"] += float(latency_s)
 
 load_dotenv()
 
@@ -76,10 +116,19 @@ def _generate_deepseek(
     last_exc: Exception | None = None
     for attempt in range(max_retries):
         try:
+            t0 = time.perf_counter()
             with httpx.Client(timeout=60.0) as client:
                 resp = client.post(f"{base_url}/chat/completions", json=payload, headers=headers)
                 resp.raise_for_status()
                 data = resp.json()
+                latency = time.perf_counter() - t0
+                usage = data.get("usage") or {}
+                _record_usage(
+                    usage.get("prompt_tokens", 0),
+                    usage.get("completion_tokens", 0),
+                    usage.get("total_tokens", 0),
+                    latency,
+                )
                 return data["choices"][0]["message"]["content"] or ""
         except Exception as exc:
             last_exc = exc
@@ -117,10 +166,19 @@ def _generate_gemini(
         delay = 2.0
         for attempt in range(max_retries):
             try:
+                t0 = time.perf_counter()
                 resp = client.models.generate_content(
                     model=candidate_model,
                     contents=contents,
                     config=config,
+                )
+                latency = time.perf_counter() - t0
+                um = getattr(resp, "usage_metadata", None)
+                _record_usage(
+                    getattr(um, "prompt_token_count", 0) or 0,
+                    getattr(um, "candidates_token_count", 0) or 0,
+                    getattr(um, "total_token_count", 0) or 0,
+                    latency,
                 )
                 return resp.text or ""
             except Exception as exc:

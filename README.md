@@ -42,8 +42,27 @@
    浏览器打开 `http://127.0.0.1:8000` 即可体验。
 6. 运行自动化对比评测：
    ```bash
-   python -m eval.run_eval
+   python -m eval.run_eval --runs 2 --workers 6
    ```
+7. 重新生成论文图表：
+   ```bash
+   python -m eval.plot_results
+   ```
+
+## 核心实验结论（Headline Results）
+
+在 **48 条冻结双语评测样本 × 2 轮独立运行**（匹配模型 `deepseek-flash` / DeepSeek v4.1 Flash）下，解耦架构相比单步 Prompt-only 基线取得以下核心结果：
+
+| 指标 | Prompt-Only (Baseline) | **Typed + Trace (Ours)** |
+| --- | :---: | :---: |
+| 预拦截模型自检率 (LLM Self-Validity) | 90.6% ± 1.5% | **100.0% ± 0.0%** |
+| 非法指令自拒绝率 (Invalid Self-Rejection) | 43.8% ± 8.8% | **100.0% ± 0.0%** |
+| 控制变量隔离率 (Controlled-Var Isolation) | 98.8% ± 1.8% | **100.0% ± 0.0%** |
+| 1% 对比差值引用率 (Diff Citation @1%) | 43.8% ± 8.8% | **100.0% ± 0.0%** |
+| 跨星球迁移准确率 (Transfer @1%) | 93.8% ± 8.8% | **100.0% ± 0.0%** |
+| 射程 / 高度误差 (Range / Height MAPE) | 0.01% / 0.02% | **0.00% / 0.00%** |
+
+完整日志见 `eval/results/eval_report.json` 与 `eval/results/eval_report.md`，课程研究报告（NeurIPS 格式）见 `report/neurips_2024.pdf`（源码：`report/neurips_2024.tex`）。
 
 ## 素材来源与课程假设
 

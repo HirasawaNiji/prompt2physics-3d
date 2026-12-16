@@ -2,5 +2,11 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-eval/results/*.json
-eval/results/*.md
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz

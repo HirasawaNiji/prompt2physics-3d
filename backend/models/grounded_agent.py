@@ -53,6 +53,14 @@ HISTORY_SUMMARY_PROMPT = """你是一位物理学习诊断专家。请根据学�
 用清晰的中文分点输出，控制在 250 字以内。"""
 
 
+UNGROUNDED_EXPLAINER_PROMPT = """你是一位 3D 物理实验导师（无仿真器轨迹接地消融模式）。
+你会收到实验参数变更后的新状态（speed_mps, angle_deg, environment）以及被修改的变量。
+请根据你的物理知识估算本次实验的射程（range_m）、最大高度（max_height_m）和飞行时间（flight_time_s），并用清晰、教学导向的中文解释：
+1. 明确给出你估算的射程、最大高度和飞行时间数值。
+2. 说明哪些变量被改变了、哪些变量保持不变。
+3. 控制在 3~5 句话内，简洁直观。"""
+
+
 def run_grounded_step(
     user_prompt: str,
     current_state: ExperimentState,
@@ -60,6 +68,8 @@ def run_grounded_step(
     previous_summary: Optional[TrajectorySummary] = None,
     strategy: NLStrategy = "grounded",
     target_distance_m: Optional[float] = None,
+    include_trace: bool = True,
+    include_diff: bool = True,
 ) -> StepResponse:
     """Typed command parsing -> physics simulator -> strategy-specific trace-grounded explanation."""
     parse_input = (
@@ -104,7 +114,7 @@ def run_grounded_step(
     sim = simulate_projectile(new_state)
     diff = build_diff_summary(
         current_state,
-        previous_summary,
+        previous_summary if include_diff else None,
         new_state,
         sim.summary,
         actual_changed,
@@ -118,13 +128,32 @@ def run_grounded_step(
         diff["miss_error_m"] = miss_error
         diff["hit_target"] = hit_target
 
-    explain_input = f"仿真器对比数据:\n{json.dumps(diff, ensure_ascii=False, indent=2)}\n"
+    if include_trace:
+        payload_for_explainer = diff if include_diff else {
+            "new_state": new_state.model_dump(),
+            "new_summary": sim.summary.model_dump(),
+        }
+        explain_input = f"仿真器对比数据:\n{json.dumps(payload_for_explainer, ensure_ascii=False, indent=2)}\n"
+    else:
+        ungrounded_payload = {
+            "changed_fields": actual_changed,
+            "preserved_fields": diff["preserved_fields"],
+            "previous_state": current_state.model_dump(),
+            "new_state": new_state.model_dump(),
+        }
+        explain_input = f"实验参数变更数据（无仿真器结果）:\n{json.dumps(ungrounded_payload, ensure_ascii=False, indent=2)}\n"
     if prediction:
         explain_input += f"学习者赛前预测: {prediction}\n"
     explain_input += f"学习者原始请求: {user_prompt}"
 
     suggested_followup: Optional[str] = None
-    if strategy == "socratic":
+    if not include_trace:
+        explanation = generate_with_retry(
+            explain_input,
+            system_instruction=UNGROUNDED_EXPLAINER_PROMPT,
+            temperature=0.2,
+        ).strip()
+    elif strategy == "socratic":
         raw_soc = generate_with_retry(
             explain_input,
             system_instruction=SOCRATIC_EXPLAINER_PROMPT,

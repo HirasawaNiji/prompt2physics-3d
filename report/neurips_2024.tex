@@ -1,0 +1,279 @@
+\documentclass{article}
+
+% Non-anonymous camera-ready/preprint layout for course report submission
+\usepackage[preprint]{neurips_2024}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{siunitx}
+\sisetup{detect-all=true}
+\usepackage{enumitem}
+\usepackage{cleveref}
+\usepackage{placeins}
+
+\makeatletter
+\renewcommand{\@noticestring}{%
+  CSC5051 / CSC6052 / MDS5110 Natural Language Processing, CUHK-Shenzhen (Fall 2026).%
+}
+\makeatother
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdfauthor={SI Peng, ZHANG Yiming, LI Changze},
+  pdftitle={Prompt2Physics-3D: Decoupling Typed Command Parsing and Simulator-Trace Grounding for Language-Controlled 3D Physics Experiments}
+}
+
+\newcommand{\etal}{\textit{et al.}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\crefname{section}{Section}{Sections}
+\crefname{subsection}{Section}{Sections}
+\crefname{table}{Table}{Tables}
+\crefname{figure}{Figure}{Figures}
+\crefname{equation}{Eq.}{Eqs.}
+
+\title{Prompt2Physics-3D: Decoupling Typed Command Parsing and Simulator-Trace Grounding for Language-Controlled 3D Physics Experiments}
+
+\author{%
+  SI Peng \\
+  MDS Program (ID: 226040350) \\
+  CUHK-Shenzhen \\
+  \texttt{226040350@link.cuhk.edu.cn} \\
+  \And
+  ZHANG Yiming \\
+  MDS Program (ID: 226040349) \\
+  CUHK-Shenzhen \\
+  \texttt{226040349@link.cuhk.edu.cn} \\
+  \And
+  LI Changze \\
+  MDS Program (ID: 226040366) \\
+  CUHK-Shenzhen \\
+  \texttt{226040366@link.cuhk.edu.cn} \\
+}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+% ======= Abstract =======
+\begin{abstract}
+Interactive science learning with large language models (LLMs) requires learners to vary one parameter at a time and read explanations that match the simulation. We ask whether decoupling natural-language command parsing from simulator-trace grounding outperforms an end-to-end prompt-only LLM in a 3D projectile laboratory. Our system, \textbf{Prompt2Physics-3D}, first maps learner requests into a typed command schema. A deterministic guardrail then checks physical bounds and variable isolation before a fourth-order Runge--Kutta (RK4) solver integrates trajectories across Earth, Moon, and Mars gravities. Finally, an explainer generates feedback grounded in a structured diff between the previous and current runs. Across a 48-case bilingual benchmark under matched DeepSeek Flash settings (two runs each), our pipeline raises invalid-request self-rejection from 43.8\% to \textbf{100.0\%}. It also lifts controlled-variable isolation from 98.8\% to \textbf{100.0\%} and comparative delta citation within 1\% tolerance from 43.8\% to \textbf{100.0\%}. Mean absolute percentage error on range drops from 0.01\%--0.10\% to \textbf{0.00\%}, at a cost of 1.64$\times$ tokens per step. Our prototype models ideal drag-free motion and parses single-turn commands, leaving aerodynamic drag and multi-turn coreference for future work.
+\end{abstract}
+
+% ======= 1. Introduction =======
+\section{Introduction}
+\label{sec:intro}
+
+Can decoupling typed command parsing from physics-simulator grounding make language-controlled 3D experiments reliable for student inquiry? Compared with an end-to-end prompt-only LLM on 48 paraphrased physics requests, our decoupled pipeline raises invalid-request self-rejection from 43.8\% to \textbf{100.0\%}. It also increases accurate comparative delta citation from 43.8\% to \textbf{100.0\%} and eliminates numerical estimation error (0.00\% mean error), while using 1.64$\times$ more tokens per step. As a main limitation, the simulator omits air resistance and relies on single-turn JSON schema validation, which can reject a valid prompt if the model breaks the output schema.
+
+Interactive physics simulations help learners link equations to visual motion when practicing the controlled-variable method~\citep{wieman2008phet}. Natural-language control lowers the barrier to using a 3D lab, yet combining parameter parsing and explanation inside one prompt creates three failure chains. First, unconstrained models ignore physical bounds and accept or silently rewrite impossible requests (such as $120^\circ$ or $45^\circ + 60^\circ$). Second, joint generation lets JSON parameters diverge from prose text, causing the 3D scene to render one planet while the explanation describes another. Third, without exact simulator outputs and prior-trial deltas, the tutor often omits or misstates comparative changes in range and height.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_pipeline.pdf}
+  \caption{Comparison between the coupled prompt-only baseline (A) and our decoupled Prompt2Physics-3D pipeline (B). Separating typed command parsing from deterministic RK4 simulation and diff grounding prevents state--prose contradictions (\texttt{trans\_04}), silent clamping (\texttt{inv\_05}), and ungrounded delta estimates.}
+  \label{fig:pipeline}
+\end{figure}
+
+To break these failure chains, we build \textbf{Prompt2Physics-3D}, a browser-based 3D projectile laboratory (\cref{fig:pipeline}) with three contributions:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Decoupled architecture:} We separate typed command parsing (\texttt{PhysicsCommand}) from deterministic bound checks, RK4 integration, and diff-grounded tutoring (including goal-seeking and Socratic modes).
+  \item \textbf{Interactive 3D lab:} We implement a FastAPI and Three.js web app supporting dual-trajectory overlays, planetary gravity transfer (Earth, Moon, Mars), and live command inspection.
+  \item \textbf{Frozen benchmark and ablation:} We release a 48-case bilingual dataset with an independent RK4 checker to isolate the value of typed parsing, trace grounding, and diff summaries.
+\end{itemize}
+
+% ======= 2. Related Work =======
+\section{Related Work}
+\label{sec:related}
+
+Our design builds on three research threads: tool-augmented language modeling, language-driven 3D interaction, and Socratic AI tutoring. Across these areas, prior work leaves open how structured action schemas and numerical simulator diffs together affect scientific inquiry.
+
+\paragraph{Tool Use and Structured Execution.}
+Tool-augmented methods teach LLMs to invoke external calculators, APIs, or Python interpreters rather than relying on parametric memory~\citep{schick2023toolformer,gao2023pal,yao2023react}. While program-aided reasoning improves arithmetic accuracy on static math word problems, interactive scientific laboratories require stateful transitions where unrequested variables remain fixed. Our work adapts structured tool calling to stateful controlled-variable experiments with explicit bound checks.
+
+\paragraph{Language-Controlled 3D Environments.}
+Recent interactive systems connect LLMs to 3D engines so users can edit virtual worlds via speech or text. For example, LLMR~\citep{delatorre2024llmr} combines scene graphs and self-debugging to reduce object-placement errors in Unity. However, prior 3D editing assistants focus on spatial geometry and asset layout rather than physical law verification or pedagogical explanation. We target educational 3D physics where every edit must obey dynamical constraints and drive numerical feedback.
+
+\paragraph{Simulations and Socratic AI Tutors.}
+Interactive physics environments such as PhET~\citep{wieman2008phet} show that guided exploration improves conceptual transfer. In NLP, Socratic tutoring systems generate scaffolding questions rather than giving away answers~\citep{shridhar2022socratic,jurenka2024learnlm}. Yet an LLM tutor ungrounded in real execution traces risks reinforcing misconceptions with plausible-sounding wrong numbers. Prompt2Physics-3D grounds both direct and Socratic tutoring strictly in verified RK4 trajectory diffs.
+
+% ======= 3. Task and Method =======
+\section{Task and Method}
+\label{sec:method}
+
+We formulate language-controlled 3D physics experimentation as a stateful two-stage pipeline (\cref{fig:pipeline}(B)). Given the current state $s_t$, optional previous summary $y_{t-1}$, and a learner request $u_t$, Stage~1 parses $u_t$ into a typed command $c_t$ that passes a guardrail and RK4 simulator (\cref{sec:task_def,sec:typed_parser}). Stage~2 then builds a structured diff $\Delta_t$ to ground the tutor's explanation (\cref{sec:rk4_grounding}).
+
+\subsection{Task Definition and Controlled-Variable Constraints}
+\label{sec:task_def}
+Each state is a tuple $s_t = (v_0, \theta, e)$, with launch speed $v_0 \in (0, 200]\,\si{m/s}$ and angle $\theta \in [0^\circ, 90^\circ]$. The environment $e \in \{\mathrm{earth}, \mathrm{moon}, \mathrm{mars}\}$ selects gravity $g \in \{9.81, 1.62, 3.71\}\,\si{m/s^2}$. For a valid request targeting a subset $\mathcal{C} \subseteq \{v_0, \theta, e\}$, variables outside $\mathcal{C}$ must remain identical to $s_t$. For physically invalid or off-topic requests, the system must reject the edit and keep $s_{t+1} = s_t$.
+
+Why separate parsing from explanation instead of using one prompt? In a coupled prompt-only call, the LLM jointly generates control parameters and physical estimates. That coupling lets the prose diverge from the emitted JSON state (\cref{sec:cases}), whereas decoupling makes the simulator the sole numerical source of truth.
+
+\subsection{Typed Command Parsing and Deterministic Guardrail}
+\label{sec:typed_parser}
+Rather than outputting a raw state dictionary, Stage~1 prompts the LLM ($T=0.0$) to fill a typed Pydantic schema, \texttt{PhysicsCommand}. Its fields include \texttt{action} (\texttt{run\_experiment}, \texttt{reset}, or \texttt{invalid\_request}), absolute targets (\texttt{speed\_mps}, \texttt{angle\_deg}, \texttt{environment}), relative deltas (\texttt{delta\_speed\_mps}, \texttt{delta\_angle\_deg}), \texttt{changed\_fields}, and \texttt{reason\_if\_invalid}.
+
+Separating absolute assignments from relative deltas prevents mental arithmetic drift. The deterministic Python function \texttt{apply\_command} evaluates $v_0 + \Delta v_0$ and $\theta + \Delta \theta$ exactly. If either value leaves $(0, 200]\,\si{m/s}$ or $[0^\circ, 90^\circ]$, \texttt{apply\_command} blocks the transition before simulation and explains the violated bound. Only fields whose rounded values actually change appear in \texttt{changed\_fields}.
+
+\subsection{RK4 Simulator and Trace-Grounded Pedagogical Modes}
+\label{sec:rk4_grounding}
+For each valid state $s_{t+1}$, the backend integrates $(\dot{x}, \dot{y}, \dot{v}_x, \dot{v}_y) = (v_x, v_y, 0, -g)$ via RK4 at step $\Delta t = 0.01\,\si{s}$. Linear interpolation at ground impact ($y = 0$) yields exact range $R$, peak height $H$, flight time $T_{\mathrm{fly}}$, and impact speed. Why use RK4 instead of closed-form equations? Numerical integration keeps the pipeline ready for non-analytic forces such as air drag without changing the Stage~2 interface.
+
+Before calling the Stage~2 explainer ($T=0.2$), \texttt{build\_diff\_summary} builds a JSON diff $\Delta_t$. It packs \texttt{changed\_fields}, \texttt{preserved\_fields}, $s_t$, $s_{t+1}$, $y_t$, and signed deltas $(\Delta R, \Delta H, \Delta T_{\mathrm{fly}})$ whenever $y_{t-1}$ exists. Passing $\Delta_t$ directly removes the need for the explainer to recall prior runs or subtract numbers itself. Beyond direct explanation, the system adds \texttt{goal\_seeking} (checking target hits within $\pm 2.0\,\si{m}$) and \texttt{socratic} tutoring (\texttt{SocraticOutput}). Both modes exist to turn passive numerical readout into active hypothesis testing without leaking the range formula.
+
+% ======= 4. Experimental Setup =======
+\section{Experimental Setup}
+\label{sec:setup}
+
+To isolate each component under matched conditions, we freeze a 48-case evaluation benchmark and build an independent RK4 checker. We then compare our full system against a prompt-only baseline and two controlled ablations.
+
+\paragraph{Evaluation Benchmark.}
+We expand the initial 16-case draft set into a frozen 48-case bilingual benchmark (\texttt{eval/paraphrases.jsonl}), balanced across six categories of eight cases each. \textit{Explicit} (8) and \textit{relative} (8) test direct assignments (including $\theta=0^\circ$) and delta phrasing. \textit{Controlled-variable} (8) tests single-factor isolation paraphrases, while \textit{invalid} (8) tests direct bounds ($120^\circ$, $0\,\si{m/s}$), relative overshoots ($45^\circ + 60^\circ$), unsupported planets (Jupiter), and off-topic queries. Finally, \textit{unseen settings} (8) probes non-round pairs (e.g., $27.5\,\si{m/s}$ at $63^\circ$) to stress mental math, and \textit{transfer} (8) tests gravity switches across Earth, Moon, and Mars.
+
+\paragraph{Metrics and Independent Checker.}
+All evaluations use the RK4 simulator as ground truth and report six metric groups:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{End-to-End (E2E) Validity:} Overall fraction of requests whose final system validity matches the ground-truth label.
+  \item \textbf{LLM Self-Validity \& Invalid Self-Rejection:} Whether the LLM's raw output (before Python's \texttt{ExperimentState} fallback) correctly accepts valid requests and rejects invalid ones.
+  \item \textbf{Controlled-Variable Isolation:} Fraction of valid cases where \texttt{changed\_fields} and $s_{t+1}$ match the expected target state within $10^{-3}$.
+  \item \textbf{Joint Numerical Fidelity (@1\% / @5\%) \& MAPE:} Whether the explanation quotes both $R$ and $H$ within 1\% or 5\% of RK4 truth, plus Mean Absolute Percentage Error (MAPE) on $R$ and $H$.
+  \item \textbf{Diff / Delta Citation (@1\%):} For valid runs with $|\Delta R| > 0.1\,\si{m}$, whether the explanation cites $R_{t-1}$ or $|\Delta R|$ within 1\% of simulator truth.
+  \item \textbf{Cost:} Average API calls, total tokens, and wall-clock latency per step.
+\end{itemize}
+
+\paragraph{Baselines, Ablations, and Matched Budget.}
+Every condition runs the same model (\texttt{deepseek-flash}, DeepSeek v4.1 Flash via \texttt{LLM\_PROVIDER=deepseek}, Dec.~16, 2026) for two independent passes over all 48 cases. \textbf{Prompt-Only (Baseline)} uses one call ($T=0.3$) to output JSON parameters, estimated metrics, and explanation. \textbf{Typed (No Trace)} keeps typed parsing and RK4 simulation, but hides simulator numbers from Stage~2. \textbf{Grounded (No Diff)} gives Stage~2 current values $s_{t+1}$ and $y_t$, but omits $y_{t-1}$ and $\Delta_t$. \textbf{Typed + Trace (Ours)} runs the complete pipeline.
+
+% ======= 5. Results and Analysis =======
+\section{Results and Analysis}
+\label{sec:results}
+
+We present our matched-budget quantitative results and ablations in \cref{sec:quant}, followed by concrete failure and success traces in \cref{sec:cases}. Overall, decoupling typed parsing from diff-grounded explanation removes boundary leaks and comparative errors at modest token overhead.
+
+\begin{table}[t]
+  \centering
+  \caption{Matched-model comparison on 48 frozen cases (mean $\pm$ std across 2 runs, DeepSeek Flash). Best results per row in \textbf{bold}. Pre-guardrail validity exposes baseline boundary failures hidden by shared Python validation.}
+  \label{tab:main}
+  \footnotesize
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    Metric & Prompt-Only & Typed (No Trace) & Grounded (No Diff) & \textbf{Typed + Trace (Ours)} \\
+    \midrule
+    E2E Valid Rate (\%)           & 99.0 $\pm$ 1.5 & \textbf{100.0 $\pm$ 0.0} & 97.9 $\pm$ 0.0 & \textbf{100.0 $\pm$ 0.0} \\
+    LLM Self-Validity (\%)        & 90.6 $\pm$ 1.5 & \textbf{100.0 $\pm$ 0.0} & 97.9 $\pm$ 0.0 & \textbf{100.0 $\pm$ 0.0} \\
+    Invalid Self-Rejection (\%)   & 43.8 $\pm$ 8.8 & \textbf{100.0 $\pm$ 0.0} & \textbf{100.0 $\pm$ 0.0} & \textbf{100.0 $\pm$ 0.0} \\
+    Controlled-Var Isolation (\%) & 98.8 $\pm$ 1.8 & \textbf{100.0 $\pm$ 0.0} & 97.5 $\pm$ 0.0 & \textbf{100.0 $\pm$ 0.0} \\
+    \midrule
+    Joint Range+Height @1\% (\%)  & \textbf{100.0 $\pm$ 0.0} & \textbf{100.0 $\pm$ 0.0} & 97.5 $\pm$ 0.0 & \textbf{100.0 $\pm$ 0.0} \\
+    Diff / Delta Citation @1\% (\%) & 43.8 $\pm$ 8.8 & 28.7 $\pm$ 5.3 & 7.5 $\pm$ 0.0 & \textbf{100.0 $\pm$ 0.0} \\
+    Transfer Accuracy @1\% (\%)   & 93.8 $\pm$ 8.8 & \textbf{100.0 $\pm$ 0.0} & 93.8 $\pm$ 8.8 & \textbf{100.0 $\pm$ 0.0} \\
+    Range / Height MAPE (\%)      & 0.01 / 0.02 & 0.10 / 0.13 & \textbf{0.00 / 0.00} & \textbf{0.00 / 0.00} \\
+    \midrule
+    Avg Calls / Step              & \textbf{1.00} & 1.83 & 1.81 & 1.83 \\
+    Avg Tokens / Step             & \textbf{1022 $\pm$ 22} & 1676 $\pm$ 26 & 1596 $\pm$ 24 & 1674 $\pm$ 7 \\
+    Avg Latency (s)               & \textbf{9.24 $\pm$ 0.30} & 13.93 $\pm$ 1.54 & 14.65 $\pm$ 0.13 & 14.99 $\pm$ 0.20 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Main Quantitative Results and Ablations}
+\label{sec:quant}
+\cref{tab:main} and \cref{fig:eval} summarize the quantitative findings across all four conditions. First, the biggest reliability gap appears in boundary safety: \textbf{Prompt-Only} achieves only \textbf{43.8\% $\pm$ 8.8\%} invalid self-rejection, repeatedly marking out-of-bounds parameters ($120^\circ$, $500\,\si{m/s}$, $0\,\si{m/s}$, $170+50\,\si{m/s}$) as valid in its raw JSON. By contrast, all typed-schema conditions achieve \textbf{100.0\%} self-rejection.
+
+Second, our two-axis ablation isolates why both simulator traces and structured diffs matter. DeepSeek Flash computes closed-form drag-free formulas well, so Prompt-Only still reaches 0.01\%/0.02\% Range/Height MAPE (and Typed (No Trace) reaches 0.10\%/0.13\% from rounded prose). Yet removing trace grounding cuts comparative \textbf{Diff / Delta Citation (@1\%)} to 28.7\%, and removing the diff (\textbf{Grounded (No Diff)}) drops it to \textbf{7.5\%}. Only our full pipeline (\textbf{Typed + Trace}) achieves \textbf{100.0\% $\pm$ 0.0\%} across reliability, transfer, and delta citation with \textbf{0.00\%} MAPE. These reliability gains come at a measurable cost: 1.83 calls/step, 1674 tokens/step (1.64$\times$ baseline), and 14.99\,\si{s} latency (1.62$\times$ baseline).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_eval.pdf}
+  \caption{(a) Reliability and trace-grounding comparison across 48 cases (error bars show std over 2 runs). (b) Composite reliability (mean of invalid self-rejection, controlled-variable isolation, and diff citation) versus token cost.}
+  \label{fig:eval}
+\end{figure}
+
+\subsection{Qualitative Case Study: Successes and Concrete Failures}
+\label{sec:cases}
+Inspecting individual execution traces reveals three instructive behaviors, shown in \cref{fig:demo} and our failure logs:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Baseline State--Prose Contradiction (\texttt{trans\_04}, Run~1):} Asked to keep $31\,\si{m/s}$ at $27^\circ$ and switch to Mars, Prompt-Only emitted \texttt{environment="moon"} in its state JSON while writing \emph{``switched from Earth to Mars ($g \approx 3.71\,\si{m/s^2}$)''} in its explanation---rendering the wrong planet in 3D while claiming the right one in text.
+  \item \textbf{Baseline Silent Clamping (\texttt{inv\_05}, Run~1):} Asked to raise the angle by $+60^\circ$ from $45^\circ$, Prompt-Only noted that $105^\circ$ exceeds $90^\circ$ and silently changed the target to $60^\circ$ with \texttt{valid=true}, bypassing even backend bounds validation. Our typed parser preserved $\Delta\theta = +60^\circ$ and rejected the overshoot cleanly.
+  \item \textbf{Our Failure Mode: Schema Validation Drop (\texttt{trans\_06} Run~1, \texttt{unseen\_06} Run~2):} Under \texttt{Grounded (No Diff)}, two valid prompts failed \texttt{PhysicsCommand.model\_validate\_json} under JSON-object mode. Crucially, the system rejected the step safely (keeping $s_t$ unchanged and asking the learner to rephrase) instead of corrupting the 3D scene; a one-step JSON-repair retry can fix these rare drops.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/fig3_demo.png}
+  \caption{Live Three.js 3D laboratory after executing \emph{``keep speed unchanged, set launch angle to 60$^\circ$''} in Socratic mode. The viewport overlays the current 60$^\circ$ trajectory (cyan) against the previous 45$^\circ$ run (gray), displays exact RK4 deltas ($-5.46\,\si{m}$ range, $+5.10\,\si{m}$ height), and prompts the learner with a single-variable follow-up.}
+  \label{fig:demo}
+\end{figure}
+
+\FloatBarrier
+% ======= 6. Conclusion =======
+\section{Conclusion}
+\label{sec:conclusion}
+We presented \textbf{Prompt2Physics-3D}, a decoupled pipeline for language-controlled 3D physics experiments. By pairing typed Pydantic parsing with RK4 simulation and diff-grounded tutoring, our system prevents state--prose splits and silent clamping. Across 48 bilingual cases under DeepSeek Flash, it reaches 100.0\% invalid self-rejection, 100.0\% diff citation, and 0.00\% trajectory MAPE at 1.64$\times$ token overhead. Three limitations remain: our simulator omits air drag, parsing assumes single-turn prompts, and we have not yet run a controlled student study. Future work will add drag regimes (where mental math fails) and a lightweight JSON-repair retry loop.
+
+% ======= Post-Main-Text Sections (Excluded from 6-Page Limit) =======
+\newpage
+
+\section*{Ethics and Broader Impact}
+Educational AI assistants risk teaching durable misconceptions if they fabricate physical quantities or silently accept invalid experimental setups. By anchoring every numerical claim in a deterministic RK4 simulator and rejecting malformed schemas without altering state, Prompt2Physics-3D mitigates numerical hallucination in STEM instruction. All evaluation inputs are synthetic physics prompts containing no personal or sensitive student data, and the web prototype stores experiment history locally in the browser session without external user tracking.
+
+\section*{Reproducibility Checklist}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Public repository:} \url{https://github.com/HirasawaNiji/prompt2physics-3d.git}
+  \item \textbf{Environment and model versions:} Python dependencies in \texttt{requirements.txt}; evaluated with \texttt{LLM\_PROVIDER=deepseek}, \texttt{DEEPSEEK\_MODEL=deepseek-flash} (DeepSeek v4.1 Flash) on December 16, 2026.
+  \item \textbf{Frozen evaluation set and checker:} \texttt{eval/paraphrases.jsonl} (48 cases across 6 categories) and \texttt{eval/run\_eval.py} with deterministic RK4 ground truth in \texttt{backend/physics.py}.
+  \item \textbf{Verification and reproduction commands:}
+    \begin{itemize}[leftmargin=1.2em]
+      \item Unit tests (6 checks, physics + evaluation checker): \texttt{python -m pytest -q}
+      \item Full 4-mode $\times$ 2-run evaluation: \texttt{python -m eval.run\_eval {-}{-}runs 2 {-}{-}workers 6}
+      \item Regenerate paper figures: \texttt{python -m eval.plot\_results}
+      \item Launch 3D interactive web demo: \texttt{python -m uvicorn backend.main:app {-}{-}port 8000}
+    \end{itemize}
+  \item \textbf{Saved logs:} Full per-case traces and aggregated statistics are stored in \texttt{eval/results/eval\_report.json} and \texttt{eval/results/eval\_report.md}.
+\end{itemize}
+
+\section*{Contribution and Generative-AI Use Statement}
+\label{sec:contribution}
+\begin{table}[h]
+  \centering
+  \caption{Individual team contributions (equal contribution; ratios sum to 100\%).}
+  \label{tab:contribution}
+  \small
+  \begin{tabular}{lp{7.4cm}l}
+    \toprule
+    Member & Details & Ratio \\
+    \midrule
+    SI Peng (226040350) & Conceptualization, Backend Architecture \& RK4/LLM Pipeline, Poster Design, Report Writing (Method) & 33.4\% \\
+    ZHANG Yiming (226040349) & Conceptualization, Three.js 3D Frontend \& Interactive Demo, Verification \& Unit Testing, Poster Design, Report Writing (Intro \& Case Study) & 33.3\% \\
+    LI Changze (226040366) & Conceptualization, Evaluation Benchmark \& Ablation Experiments, Data Visualization, Poster Design, Report Writing (Setup, Results \& Reproducibility) & 33.3\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Generative-AI Use Statement.}
+In accordance with course policy, we disclose the use of generative AI coding and writing assistants during development: AI tools assisted with expanding the 48-case paraphrase dataset, refactoring the evaluation script with token/latency instrumentation and plotting code, and drafting and tightening sections of this LaTeX manuscript. The team designed the research hypothesis, verified all physics equations and evaluation checker logic through deterministic unit tests (\texttt{pytest}), inspected raw model failure logs directly, and assumes full responsibility for all experimental claims and reported numbers.
+
+\section*{Acknowledgment}
+We thank the CSC5051/CSC6052/MDS5110 teaching team at CUHK-Shenzhen for the project framework, writing guidelines, and NeurIPS report template, and acknowledge NASA 3D Resources for optional planetary \texttt{.glb} assets supported by the frontend.
+
+% ======= References =======
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
