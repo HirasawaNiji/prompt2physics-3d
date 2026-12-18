@@ -1,7 +1,12 @@
 from pathlib import Path
-from fastapi import FastAPI
+
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
+
+from backend.inquiry.service import router as inquiry_router
+from backend.inquiry.tutor import router as tutor_router
 from backend.models.grounded_agent import (
     chat_with_socratic_tutor,
     run_grounded_step,
@@ -20,7 +25,7 @@ from backend.schemas import (
     TutorChatResponse,
 )
 
-app = FastAPI(title="NLP 3D Physics Lab API", version="1.1.0")
+app = FastAPI(title="Prompt2Physics 3D", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -28,6 +33,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def protect_local_model(request: Request, call_next):
+    # Do not let unrelated browser origins spend the local lab's model quota.
+    if request.method == "POST" and request.url.hostname in {
+        "localhost",
+        "127.0.0.1",
+        "::1",
+    }:
+        origin = request.headers.get("origin")
+        if origin and origin != f"{request.url.scheme}://{request.url.netloc}":
+            return Response(status_code=403)
+    return await call_next(request)
 
 
 @app.get("/api/health")
@@ -74,6 +93,18 @@ def tutor_chat(req: TutorChatRequest):
         recent_messages=req.recent_messages,
     )
     return TutorChatResponse(reply=reply, suggested_followup=followup)
+
+
+app.include_router(inquiry_router)
+app.include_router(tutor_router)
+three_dir = Path(__file__).resolve().parent.parent / "node_modules" / "three"
+if (three_dir / "build" / "three.module.min.js").is_file():
+    app.mount("/three", StaticFiles(directory=str(three_dir)), name="three")
+else:
+    # Preserve the original CDN option for checkouts without the local npm package.
+    @app.get("/three/{resource:path}", include_in_schema=False)
+    def three_cdn(resource: str):
+        return RedirectResponse(f"https://unpkg.com/three@0.169.0/{resource}")
 
 
 web_dir = Path(__file__).resolve().parent.parent / "web_demo"
