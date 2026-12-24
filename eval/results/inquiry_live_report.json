@@ -1,0 +1,588 @@
+{
+  "live": true,
+  "model": "deepseek-v4.1-flash-1017",
+  "passed": 31,
+  "total": 32,
+  "pass_rate": 0.9688,
+  "planning_sources": {
+    "model": 17,
+    "policy": 15
+  },
+  "evidence_reviewers": {
+    "local": 13,
+    "model": 7,
+    "verified_fallback": 1
+  },
+  "http_stats": {
+    "http_calls": 60,
+    "rate_limits": 35
+  },
+  "turns": [
+    {
+      "turn": "1.1",
+      "prompt": "速度改成30 m/s，角度改成60°，更远是因为角度吗？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "speed_mps": 30.0,
+        "angle_deg": 60.0
+      },
+      "changed": [
+        "speed_mps",
+        "angle_deg"
+      ],
+      "answer": "飞得更远靠提速，调角度反而缩短了射程。射程从 40.775 变为 79.452 m（+38.677 m）。\n固定 45°，速度从 20 到 30 m/s，射程 +50.968 m。\n固定 30 m/s，角度从 45° 到 60°，射程 -12.291 m。在原速度下只改角度则为 -5.463 m。"
+    },
+    {
+      "turn": "1.2",
+      "prompt": "更远是因为角度吗？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "attribute"
+      },
+      "changed": [],
+      "answer": "飞得更远靠提速，调角度反而缩短了射程。射程从 40.775 变为 79.452 m（+38.677 m）。\n固定 45°，速度从 20 到 30 m/s，射程 +50.968 m。\n固定 30 m/s，角度从 45° 到 60°，射程 -12.291 m。在原速度下只改角度则为 -5.463 m。"
+    },
+    {
+      "turn": "1.3",
+      "prompt": "各自贡献多少？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "explain"
+      },
+      "changed": [],
+      "answer": "改变一个变量的效果可能取决于另一个变量。取两种顺序的平均值，速度贡献 +47.5540 m，角度贡献 -8.8770 m，合计 +38.677 m。交互项 -6.828 m 已平均分配，不再另加。"
+    },
+    {
+      "turn": "1.4",
+      "prompt": "角度再加10度",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "angle_deg": 70.0
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "更高不一定更远。上次 → 本次，最高点 34.404 → 40.506 m，射程却从 79.452 降到 58.971 m。滞空更久，但平均水平速度从 15.00 降至 10.26 m/s。"
+    },
+    {
+      "turn": "1.5",
+      "prompt": "比较第1次和第2次实验",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "compare",
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "changed": [],
+      "answer": "更高不一定更远。#1 → #2，最高点 34.404 → 40.506 m，射程却从 79.452 降到 58.971 m。滞空更久，但平均水平速度从 15.00 降至 10.26 m/s。"
+    },
+    {
+      "turn": "1.6",
+      "prompt": "撤销上一步",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "undo"
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "变化项为角度。上次 → 本次，射程 58.971 → 79.452 m（+20.481 m），最高点 40.506 → 34.404 m。\n角度改变了初速度的水平与竖直分量。无阻力、同高起落时，45° 对应最大射程。"
+    },
+    {
+      "turn": "1.7",
+      "prompt": "恢复到第2次实验",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "restore",
+        "refs": [
+          2
+        ]
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "更高不一定更远。上次 → 本次，最高点 34.404 → 40.506 m，射程却从 79.452 降到 58.971 m。滞空更久，但平均水平速度从 15.00 降至 10.26 m/s。"
+    },
+    {
+      "turn": "1.8",
+      "prompt": "比较当前和第0次实验",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "compare",
+        "refs": [
+          0
+        ]
+      },
+      "changed": [],
+      "answer": "变化项为初速度、角度。多个变量同时改变，不能归因于单一因素。#0 → #3，射程 40.775 → 58.971 m（+18.196 m），最高点 10.194 → 40.506 m。"
+    },
+    {
+      "turn": "2.1",
+      "prompt": "飞得越高就越远吗？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "sweep",
+        "axis": "angle_deg",
+        "values": [
+          15.0,
+          30.0,
+          45.0,
+          60.0,
+          75.0
+        ]
+      },
+      "changed": [],
+      "answer": "固定20 m/s、地球、实验球、无阻力，只改变角度。45°最远，射程 40.775 m。\n更高不一定更远。45° → 60°，最高点 10.194 → 15.291 m，射程却从 40.775 降到 35.312 m。滞空更久，但平均水平速度从 14.14 降至 10.00 m/s。（当前设定仍为 #0）"
+    },
+    {
+      "turn": "2.2",
+      "prompt": "比较逆风10 m/s、无风和顺风10 m/s的射程",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "sweep",
+        "drag": true,
+        "axis": "wind_mps",
+        "values": [
+          -10.0,
+          0.0,
+          10.0
+        ]
+      },
+      "changed": [],
+      "answer": "固定20 m/s、45°、地球、实验球、有阻力，只改变风速。顺风 10 m/s最远，射程 37.588 m。\n逆风 10 m/s → 顺风 10 m/s，射程 22.028 → 37.588 m。阻力取决于球相对于空气的速度，风改变了这个相对速度。（当前设定仍为 #0）"
+    },
+    {
+      "turn": "2.3",
+      "prompt": "开启空气阻力，逆风8米每秒",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "drag": true,
+        "wind_mps": -8.0
+      },
+      "changed": [
+        "drag",
+        "wind_mps"
+      ],
+      "answer": "变化项为空气阻力、风速。多个变量同时改变，不能归因于单一因素。上次 → 本次，射程 40.775 → 24.048 m（-16.727 m），最高点 10.194 → 8.377 m。"
+    },
+    {
+      "turn": "2.4",
+      "prompt": "关闭空气阻力",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "drag": false,
+        "wind_mps": 0.0
+      },
+      "changed": [
+        "drag",
+        "wind_mps"
+      ],
+      "answer": "变化项为空气阻力、风速。多个变量同时改变，不能归因于单一因素。上次 → 本次，射程 24.048 → 40.775 m（+16.727 m），最高点 8.377 → 10.194 m。"
+    },
+    {
+      "turn": "3.1",
+      "prompt": "角度再调高一点",
+      "expected_decision": "clarify",
+      "actual_decision": "clarify",
+      "source": "policy",
+      "reviewer": null,
+      "passed": true,
+      "plan": {},
+      "changed": [],
+      "answer": "发射角要改变多少度？请给出增量或明确的目标角度。 实验条件未变。"
+    },
+    {
+      "turn": "3.2",
+      "prompt": "5度",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "delta_angle_deg": 5.0
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "更高不一定更远。上次 → 本次，最高点 10.194 → 11.964 m，射程却从 40.775 降到 40.155 m。滞空更久，但平均水平速度从 14.14 降至 12.85 m/s。"
+    },
+    {
+      "turn": "3.3",
+      "prompt": "速度不变，速度改到30",
+      "expected_decision": "clarify",
+      "actual_decision": "clarify",
+      "source": "policy",
+      "reviewer": null,
+      "passed": true,
+      "plan": {},
+      "changed": [],
+      "answer": "你同时要求保持和修改初速度，请确认要执行哪一个。 实验条件未变。"
+    },
+    {
+      "turn": "3.4",
+      "prompt": "把速度改成500m/s",
+      "expected_decision": "reject",
+      "actual_decision": "reject",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "speed_mps": 500.0
+      },
+      "changed": [],
+      "answer": "初速度 500 m/s 超出范围 (0, 200] m/s。 实验条件未变。"
+    },
+    {
+      "turn": "3.5",
+      "prompt": "角度增加60度",
+      "expected_decision": "reject",
+      "actual_decision": "reject",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "delta_angle_deg": 60.0
+      },
+      "changed": [],
+      "answer": "角度 110 ° 超出范围 [0, 90] °。 实验条件未变。"
+    },
+    {
+      "turn": "3.6",
+      "prompt": "速度不变，打中100米靶子",
+      "expected_decision": "reject",
+      "actual_decision": "reject",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "target",
+        "target_m": 100.0,
+        "solve_for": "angle_deg"
+      },
+      "changed": [],
+      "answer": "速度固定为 20 m/s 时，理论最大射程为 40.775 m，无法命中 100 m。 实验条件未变。"
+    },
+    {
+      "turn": "3.7",
+      "prompt": "固定20m/s，打中30米",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "target",
+        "speed_mps": 20.0,
+        "target_m": 30.0,
+        "solve_for": "angle_deg"
+      },
+      "changed": [],
+      "answer": "速度固定为 20 m/s，目标 30 m。23.6853° 落在 30.000 m；66.3147° 落在 30.000 m。两个解都能命中，未改动当前实验。请选择低角或高角。"
+    },
+    {
+      "turn": "3.8",
+      "prompt": "选低角",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "speed_mps": 20.0,
+        "angle_deg": 23.6853141,
+        "environment": "earth",
+        "projectile": "ball",
+        "drag": false,
+        "wind_mps": 0.0
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "变化项为角度。上次 → 本次，射程 40.155 → 30.000 m（-10.155 m），最高点 11.964 → 3.290 m。\n角度改变了初速度的水平与竖直分量。无阻力、同高起落时，45° 对应最大射程。"
+    },
+    {
+      "turn": "3.9",
+      "prompt": "风速调到10米每秒",
+      "expected_decision": "clarify",
+      "actual_decision": "clarify",
+      "source": "policy",
+      "reviewer": null,
+      "passed": true,
+      "plan": {},
+      "changed": [],
+      "answer": "风向是顺风还是逆风？ 实验条件未变。"
+    },
+    {
+      "turn": "3.10",
+      "prompt": "逆风",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "drag": true,
+        "wind_mps": -10.0
+      },
+      "changed": [
+        "drag",
+        "wind_mps"
+      ],
+      "answer": "变化项为空气阻力、风速。多个变量同时改变，不能归因于单一因素。上次 → 本次，射程 30.000 → 20.568 m（-9.432 m），最高点 3.290 → 2.866 m。"
+    },
+    {
+      "turn": "4.1",
+      "prompt": "Compare 30, 45 and 60 degrees on Earth at 20 m/s.",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "sweep",
+        "axis": "angle_deg",
+        "values": [
+          30.0,
+          45.0,
+          60.0
+        ]
+      },
+      "changed": [],
+      "answer": "固定20 m/s、地球、实验球、无阻力，只改变角度。45°最远，射程 40.775 m。\n更高不一定更远。45° → 60°，最高点 10.194 → 15.291 m，射程却从 40.775 降到 35.312 m。滞空更久，但平均水平速度从 14.14 降至 10.00 m/s。（当前设定仍为 #0）"
+    },
+    {
+      "turn": "4.2",
+      "prompt": "用刚才最高的那组做下一次实验",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "restore",
+        "pick": "highest"
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "更高不一定更远。上次 → 本次，最高点 10.194 → 15.291 m，射程却从 40.775 降到 35.312 m。滞空更久，但平均水平速度从 14.14 降至 10.00 m/s。"
+    },
+    {
+      "turn": "4.3",
+      "prompt": "Increase the launch speed by 5 m/s without changing the angle.",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "delta_speed_mps": 5.0
+      },
+      "changed": [
+        "speed_mps"
+      ],
+      "answer": "变化项为初速度。上次 → 本次，射程 35.312 → 55.175 m（+19.863 m），最高点 15.291 → 23.891 m。\n无阻力且角度固定时，射程与初速度的平方成正比。"
+    },
+    {
+      "turn": "4.4",
+      "prompt": "只把角度恢复成初始值，速度不动",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "refs": [
+          0
+        ],
+        "copy_fields": [
+          "angle_deg"
+        ]
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "变化项为角度。上次 → 本次，射程 55.175 → 63.710 m（+8.535 m），最高点 23.891 → 15.928 m。\n角度改变了初速度的水平与竖直分量。无阻力、同高起落时，45° 对应最大射程。"
+    },
+    {
+      "turn": "4.5",
+      "prompt": "与第一次实验相比，现在射程差多少？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "policy",
+      "reviewer": "verified_fallback",
+      "passed": true,
+      "plan": {
+        "action": "compare",
+        "refs": [
+          1
+        ]
+      },
+      "changed": [],
+      "answer": "变化项为初速度、角度。多个变量同时改变，不能归因于单一因素。#1 → #3，射程 35.312 → 63.710 m（+28.398 m），最高点 15.291 → 15.928 m。"
+    },
+    {
+      "turn": "5.1",
+      "prompt": "比较有阻力和无阻力的飞行距离",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "sweep",
+        "axis": "drag",
+        "values": [
+          false,
+          true
+        ]
+      },
+      "changed": [],
+      "answer": "固定20 m/s、45°、地球、实验球，只改变空气阻力。无阻力最远，射程 40.775 m。\n空气阻力与相对空气的速率平方成正比。有无阻力的射程相差 9.45 m。（当前设定仍为 #0）"
+    },
+    {
+      "turn": "5.2",
+      "prompt": "开启空气阻力，逆风8米每秒，什么角度射得最远？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "model",
+      "passed": true,
+      "plan": {
+        "action": "sweep",
+        "drag": true,
+        "wind_mps": -8.0,
+        "axis": "angle_deg",
+        "values": [
+          15.0,
+          30.0,
+          45.0,
+          60.0,
+          75.0
+        ]
+      },
+      "changed": [],
+      "answer": "固定20 m/s、地球、实验球、有阻力、逆风 8 m/s，只改变角度。已根据首轮结果补测。38.12°最远，射程 24.711 m。\n更高不一定更远。38.12° → 45°，最高点 6.489 → 8.377 m，射程却从 24.711 降到 24.048 m。滞空更久，但平均水平速度从 10.77 降至 9.22 m/s。（当前设定仍为 #0）"
+    },
+    {
+      "turn": "5.3",
+      "prompt": "保持发射角，怎样击中65米外的靶子？",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": null,
+      "passed": true,
+      "plan": {
+        "action": "target",
+        "target_m": 65.0,
+        "solve_for": "speed_mps"
+      },
+      "changed": [
+        "speed_mps"
+      ],
+      "answer": "角度固定为 45°，目标 65 m。25.2517 m/s 落在 65.000 m。"
+    },
+    {
+      "turn": "5.4",
+      "prompt": "速度和角度都不要变，切换到月球",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": true,
+      "plan": {
+        "action": "set",
+        "environment": "moon"
+      },
+      "changed": [
+        "environment"
+      ],
+      "answer": "变化项为环境。上次 → 本次，射程 65.000 → 393.611 m（+328.611 m），最高点 16.250 → 98.403 m。\n同一初速度和角度下，重力变化使飞行时间从 3.64 变到 22.04 s。"
+    },
+    {
+      "turn": "5.5",
+      "prompt": "以第一次为基础，把角度再增加5度",
+      "expected_decision": "execute",
+      "actual_decision": "execute",
+      "source": "model",
+      "reviewer": "local",
+      "passed": false,
+      "plan": {
+        "action": "set",
+        "angle_deg": 50.0,
+        "refs": [
+          1
+        ],
+        "copy_fields": [
+          "angle_deg"
+        ]
+      },
+      "changed": [
+        "angle_deg"
+      ],
+      "answer": "更高不一定更远。上次 → 本次，最高点 98.403 → 115.490 m，射程却从 393.611 降到 387.631 m。滞空更久，但平均水平速度从 17.86 降至 16.23 m/s。"
+    }
+  ]
+}
