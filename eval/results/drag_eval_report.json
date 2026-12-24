@@ -1,0 +1,981 @@
+{
+  "model": "deepseek-v4.1-flash-1017",
+  "summary": {
+    "total_cases": 16,
+    "rk4_vs_dt001": {
+      "range_mape_pct": 0.0045,
+      "height_mape_pct": 0.0,
+      "time_mape_pct": 0.0,
+      "joint_1pct": 1.0,
+      "avg_latency_ms": 6.476
+    },
+    "prompt_only": {
+      "valid_rate": 1.0,
+      "first_pass_schema_rate": 0.875,
+      "repaired_count": 2,
+      "joint_1pct": 0.0,
+      "joint_5pct": 0.1875,
+      "joint_20pct": 0.3125,
+      "sign_accuracy": 1.0,
+      "range_mape_pct": 357.51,
+      "range_median_pct": 20.42,
+      "height_mape_pct": 154.61,
+      "height_median_pct": 13.91,
+      "time_mape_pct": 52.49,
+      "avg_tokens": 1131.2,
+      "avg_latency_s": 0.92,
+      "by_category": {
+        "still_air": {
+          "n": 4,
+          "valid": 4,
+          "joint_1pct": 0.0,
+          "joint_5pct": 0.25,
+          "range_mape_pct": 25.39,
+          "range_median_pct": 18.13,
+          "height_mape_pct": 18.93
+        },
+        "wind": {
+          "n": 4,
+          "valid": 4,
+          "joint_1pct": 0.0,
+          "joint_5pct": 0.0,
+          "range_mape_pct": 109.26,
+          "range_median_pct": 47.41,
+          "height_mape_pct": 35.62
+        },
+        "counterfactual": {
+          "n": 4,
+          "valid": 4,
+          "joint_1pct": 0.0,
+          "joint_5pct": 0.5,
+          "range_mape_pct": 1268.49,
+          "range_median_pct": 47.72,
+          "height_mape_pct": 538.27
+        },
+        "atmosphere_high_v": {
+          "n": 4,
+          "valid": 4,
+          "joint_1pct": 0.0,
+          "joint_5pct": 0.0,
+          "range_mape_pct": 26.89,
+          "range_median_pct": 26.48,
+          "height_mape_pct": 25.62
+        }
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "drag_01",
+      "category": "still_air",
+      "prompt": "在地球静止空气中开启空气阻力，用棉花以初速度 20 m/s、发射角 45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "cotton",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 1.53938,
+      "ref_dt001": {
+        "range_m": 1.5482604721804496,
+        "max_height_m": 0.84,
+        "flight_time_s": 0.809,
+        "impact_speed_mps": 2.421,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 1.548,
+          "max_height_m": 0.84,
+          "flight_time_s": 0.809,
+          "impact_speed_mps": 2.421,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0168,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 0.529
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 2.5,
+        "max_height_m": 1.2,
+        "flight_time_s": 2.2,
+        "range_err_pct": 61.5,
+        "height_err_pct": 42.86,
+        "time_err_pct": 171.94,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "棉花质量约0.002 kg、直径0.08 m，阻力系数k约1.54，在20 m/s、45°下空气阻力极强，轨迹会迅速减速并近似缓慢下落；估算射程约2.5 m、最大高度约1.2 m、飞行时间约2.2 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 8,
+        "rate_limits": 6,
+        "tokens": 2146,
+        "latency_s": 1.633,
+        "first_pass_schema_ok": false,
+        "repaired": true,
+        "error": null
+      }
+    },
+    {
+      "id": "drag_02",
+      "category": "still_air",
+      "prompt": "在地球静止空气中开启空气阻力，用乒乓球以初速度 20 m/s、发射角 45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "pingpong",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.133983,
+      "ref_dt001": {
+        "range_m": 9.855565021453547,
+        "max_height_m": 3.959,
+        "flight_time_s": 1.771,
+        "impact_speed_mps": 7.126,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 9.856,
+          "max_height_m": 3.959,
+          "flight_time_s": 1.771,
+          "impact_speed_mps": 7.126,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0044,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 3.808
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 8.0,
+        "max_height_m": 3.0,
+        "flight_time_s": 1.75,
+        "range_err_pct": 18.83,
+        "height_err_pct": 24.22,
+        "time_err_pct": 1.19,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "条件为地球静止空气、开启二次空气阻力，乒乓球质量约0.0027 kg、直径0.04 m、阻力系数0.47，初速度20 m/s、发射角45°。乒乓球阻力参数k约0.134，阻力影响显著，射程、最大高度和飞行时间均明显小于无阻力抛体；估算射程约7–9 m、最大高度约2.5–3.5 m、飞行时间约1.5–2.0 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 1006,
+        "latency_s": 0.774,
+        "first_pass_schema_ok": true,
+        "repaired": false,
+        "error": null
+      }
+    },
+    {
+      "id": "drag_03",
+      "category": "still_air",
+      "prompt": "在地球静止空气中开启空气阻力，用棒球以初速度 35 m/s、发射角 40° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 35.0,
+        "angle_deg": 40.0,
+        "environment": "earth",
+        "projectile": "baseball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.006188,
+      "ref_dt001": {
+        "range_m": 80.89296811598757,
+        "max_height_m": 20.286,
+        "flight_time_s": 4.056,
+        "impact_speed_mps": 23.618,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 80.893,
+          "max_height_m": 20.286,
+          "flight_time_s": 4.056,
+          "impact_speed_mps": 23.618,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 21.857
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 95.0,
+        "max_height_m": 22.0,
+        "flight_time_s": 4.6,
+        "range_err_pct": 17.44,
+        "height_err_pct": 8.45,
+        "time_err_pct": 13.41,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": true,
+        "sign_ok": true,
+        "explanation": "保持棒球、地球静止空气、开启二次空气阻力，初速度35 m/s、发射角40°不变。按棒球质量0.145 kg、直径0.073 m、Cd 0.35估算，空气阻力会缩短射程并降低最大高度，飞行时间也略短于无阻力情况。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 2,
+        "rate_limits": 1,
+        "tokens": 965,
+        "latency_s": 0.811,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "drag_04",
+      "category": "still_air",
+      "prompt": "在地球静止空气中开启空气阻力，用西瓜以初速度 20 m/s、发射角 45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "watermelon",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.002261,
+      "ref_dt001": {
+        "range_m": 38.06436293431725,
+        "max_height_m": 9.819,
+        "flight_time_s": 2.83,
+        "impact_speed_mps": 18.703,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 38.064,
+          "max_height_m": 9.819,
+          "flight_time_s": 2.83,
+          "impact_speed_mps": 18.703,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 4.366
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 39.5,
+        "max_height_m": 9.8,
+        "flight_time_s": 2.8,
+        "range_err_pct": 3.77,
+        "height_err_pct": 0.19,
+        "time_err_pct": 1.06,
+        "joint_1pct": false,
+        "joint_5pct": true,
+        "joint_20pct": true,
+        "sign_ok": true,
+        "explanation": "保持西瓜、初速度20 m/s、45°、地球静止空气并开启二次阻力；西瓜质量4 kg、直径0.2 m，阻力系数k约0.00226，阻力影响较小，射程和高度略低于真空值，飞行时间略短。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 950,
+        "latency_s": 0.624,
+        "first_pass_schema_ok": true,
+        "repaired": false,
+        "error": null
+      }
+    },
+    {
+      "id": "wind_01",
+      "category": "wind",
+      "prompt": "在地球开启空气阻力并施加 10 m/s 逆风，用实验球以 20 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "ball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": -10.0
+      },
+      "drag_factor_k": 0.01,
+      "ref_dt001": {
+        "range_m": 22.02848257504561,
+        "max_height_m": 8.278,
+        "flight_time_s": 2.591,
+        "impact_speed_mps": 12.575,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 22.028,
+          "max_height_m": 8.278,
+          "flight_time_s": 2.591,
+          "impact_speed_mps": 12.575,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0022,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 5.578
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 18.0,
+        "max_height_m": 6.0,
+        "flight_time_s": 2.2,
+        "range_err_pct": 18.29,
+        "height_err_pct": 27.52,
+        "time_err_pct": 15.09,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "条件为地球、实验球、20 m/s、45°、开启二次空气阻力，并施加沿发射方向为 -10 m/s 的逆风，即相对空气初速约 30 m/s。按球的质量、直径和阻力系数估算，逆风会显著缩短射程并降低最大高度，飞行时间也略缩短。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 6,
+        "rate_limits": 5,
+        "tokens": 967,
+        "latency_s": 0.78,
+        "first_pass_schema_ok": true,
+        "repaired": false,
+        "error": null
+      }
+    },
+    {
+      "id": "wind_02",
+      "category": "wind",
+      "prompt": "在地球开启空气阻力并施加 10 m/s 顺风，用实验球以 20 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "ball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 10.0
+      },
+      "drag_factor_k": 0.01,
+      "ref_dt001": {
+        "range_m": 37.58763592186723,
+        "max_height_m": 9.215,
+        "flight_time_s": 2.741,
+        "impact_speed_mps": 18.487,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 37.588,
+          "max_height_m": 9.215,
+          "flight_time_s": 2.741,
+          "impact_speed_mps": 18.487,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 4.268
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 45.0,
+        "max_height_m": 11.0,
+        "flight_time_s": 3.4,
+        "range_err_pct": 19.72,
+        "height_err_pct": 19.37,
+        "time_err_pct": 24.04,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": true,
+        "sign_ok": true,
+        "explanation": "条件为地球、实验球、20 m/s、45°、开启二次空气阻力，并施加沿发射方向 10 m/s 的顺风。顺风会降低球相对空气的速度，从而减小阻力，使射程和飞行时间比无风时略增；最大高度也因阻力减小而略增。按球的质量、直径和阻力系数估算，射程约 45 m，最大高度约 11 m，飞行时间约 3.4 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 996,
+        "latency_s": 0.953,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "wind_03",
+      "category": "wind",
+      "prompt": "在地球开启空气阻力并施加 12 m/s 逆风，用棉花以 20 m/s、45° 发射，估算水平落点（顺发射方向为正）、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "cotton",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": -12.0
+      },
+      "drag_factor_k": 1.53938,
+      "ref_dt001": {
+        "range_m": -6.023224252572654,
+        "max_height_m": 0.614,
+        "flight_time_s": 0.667,
+        "impact_speed_mps": 11.631,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": -6.023,
+          "max_height_m": 0.614,
+          "flight_time_s": 0.667,
+          "impact_speed_mps": 11.631,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0037,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 2.893
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": -1.5,
+        "max_height_m": 1.2,
+        "flight_time_s": 1.1,
+        "range_err_pct": 75.1,
+        "height_err_pct": 95.44,
+        "time_err_pct": 64.92,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "棉花质量仅0.002 kg，阻力系数k约1.54，空气阻力极强；20 m/s、45°发射时相对空气初速约32 m/s，且12 m/s逆风使水平速度迅速衰减，轨迹接近被风拖回，水平落点可能为负值。最大高度和飞行时间受强阻力显著压缩，估算落点约-1.5 m、最大高度约1.2 m、飞行时间约1.1 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 1003,
+        "latency_s": 0.859,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "wind_04",
+      "category": "wind",
+      "prompt": "在地球开启空气阻力并施加 15 m/s 逆风，用篮球以 25 m/s、50° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 25.0,
+        "angle_deg": 50.0,
+        "environment": "earth",
+        "projectile": "basketball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": -15.0
+      },
+      "drag_factor_k": 0.022346,
+      "ref_dt001": {
+        "range_m": 4.245997446861229,
+        "max_height_m": 10.515,
+        "flight_time_s": 2.891,
+        "impact_speed_mps": 13.383,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 4.246,
+          "max_height_m": 10.515,
+          "flight_time_s": 2.891,
+          "impact_speed_mps": 13.383,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 5.355
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 18.0,
+        "max_height_m": 10.5,
+        "flight_time_s": 3.0,
+        "range_err_pct": 323.93,
+        "height_err_pct": 0.14,
+        "time_err_pct": 3.77,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "条件为地球、篮球、25 m/s、50°、开启二次空气阻力，并施加沿发射方向为 -15 m/s 的逆风，即相对空气速度增大。按篮球质量0.62 kg、直径0.24 m、Cd=0.5估算，强逆风会显著缩短射程并降低最大高度，飞行时间也略缩短。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 974,
+        "latency_s": 0.748,
+        "first_pass_schema_ok": true,
+        "repaired": false,
+        "error": null
+      }
+    },
+    {
+      "id": "cf_01",
+      "category": "counterfactual",
+      "prompt": "在地球静止空气中，保持棉花外形（直径与阻力系数不变）但将假设质量换为西瓜质量（4 kg），以 20 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "cotton",
+        "mass_from": "watermelon",
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.00077,
+      "ref_dt001": {
+        "range_m": 39.80056897508988,
+        "max_height_m": 10.062,
+        "flight_time_s": 2.864,
+        "impact_speed_mps": 19.526,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 39.801,
+          "max_height_m": 10.062,
+          "flight_time_s": 2.864,
+          "impact_speed_mps": 19.526,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0011,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 4.981
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 40.8,
+        "max_height_m": 10.2,
+        "flight_time_s": 2.88,
+        "range_err_pct": 2.51,
+        "height_err_pct": 1.37,
+        "time_err_pct": 0.56,
+        "joint_1pct": false,
+        "joint_5pct": true,
+        "joint_20pct": true,
+        "sign_ok": true,
+        "explanation": "保持棉花外形（直径0.08 m、Cd=1.0）但质量取西瓜的4 kg，初速20 m/s、45°、无风、地球重力并考虑二次空气阻力。由于质量远大于棉花，阻力影响很小，轨迹接近真空抛体：射程约40.8 m、最大高度约10.2 m、飞行时间约2.88 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 3,
+        "rate_limits": 2,
+        "tokens": 990,
+        "latency_s": 0.663,
+        "first_pass_schema_ok": true,
+        "repaired": false,
+        "error": null
+      }
+    },
+    {
+      "id": "cf_02",
+      "category": "counterfactual",
+      "prompt": "在地球静止空气中，保持西瓜外形但将假设质量换为棉花质量（0.002 kg），以 20 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "watermelon",
+        "mass_from": "cotton",
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 4.52193,
+      "ref_dt001": {
+        "range_m": 0.6219056161674231,
+        "max_height_m": 0.368,
+        "flight_time_s": 0.537,
+        "impact_speed_mps": 1.442,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 0.622,
+          "max_height_m": 0.368,
+          "flight_time_s": 0.537,
+          "impact_speed_mps": 1.442,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0152,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 2.62
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 1.2,
+        "max_height_m": 0.35,
+        "flight_time_s": 0.55,
+        "range_err_pct": 92.93,
+        "height_err_pct": 4.89,
+        "time_err_pct": 2.42,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "保持西瓜外形（直径0.2 m、Cd=0.47、迎风面积约0.0314 m²），但质量取棉花编号的0.002 kg；在静止空气中以20 m/s、45°发射并考虑二次空气阻力。由于质量极小，阻力参数k≈1.54，阻力远大于重力，速度会迅速衰减，射程和高度都远小于无阻力抛体，飞行时间也较短。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 6,
+        "rate_limits": 4,
+        "tokens": 2180,
+        "latency_s": 1.819,
+        "first_pass_schema_ok": false,
+        "repaired": true,
+        "error": null
+      }
+    },
+    {
+      "id": "cf_03",
+      "category": "counterfactual",
+      "prompt": "在地球开启空气阻力并施加 5 m/s 逆风，保持乒乓球外形但将假设质量换为棒球质量（0.145 kg），以 25 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 25.0,
+        "angle_deg": 45.0,
+        "environment": "earth",
+        "projectile": "pingpong",
+        "mass_from": "baseball",
+        "drag": true,
+        "wind_mps": -5.0
+      },
+      "drag_factor_k": 0.002495,
+      "ref_dt001": {
+        "range_m": 53.92795293207874,
+        "max_height_m": 14.794,
+        "flight_time_s": 3.472,
+        "impact_speed_mps": 21.383,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 53.928,
+          "max_height_m": 14.794,
+          "flight_time_s": 3.472,
+          "impact_speed_mps": 21.383,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 11.773
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 55.0,
+        "max_height_m": 15.0,
+        "flight_time_s": 4.5,
+        "range_err_pct": 1.99,
+        "height_err_pct": 1.39,
+        "time_err_pct": 29.61,
+        "joint_1pct": false,
+        "joint_5pct": true,
+        "joint_20pct": true,
+        "sign_ok": true,
+        "explanation": "保持乒乓球外形（直径0.04 m、Cd=0.47、面积约0.001257 m²），但质量取棒球0.145 kg；地球重力、开启二次空气阻力，风速为沿发射方向-5 m/s（逆风）。初速25 m/s、45°。由于质量较大，阻力影响相对较小，但逆风会降低相对空气速度并缩短射程；估算射程约55 m、最大高度约15 m、飞行时间约4.5 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 1017,
+        "latency_s": 0.825,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "cf_04",
+      "category": "counterfactual",
+      "prompt": "在地球静止空气中，保持篮球外形但将假设质量换为乒乓球质量（0.0027 kg），以 15 m/s、60° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 15.0,
+        "angle_deg": 60.0,
+        "environment": "earth",
+        "projectile": "basketball",
+        "mass_from": "pingpong",
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 5.131268,
+      "ref_dt001": {
+        "range_m": 0.39210282477117114,
+        "max_height_m": 0.383,
+        "flight_time_s": 0.565,
+        "impact_speed_mps": 1.367,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 0.392,
+          "max_height_m": 0.383,
+          "flight_time_s": 0.565,
+          "impact_speed_mps": 1.367,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0262,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 2.574
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 19.9,
+        "max_height_m": 8.6,
+        "flight_time_s": 2.65,
+        "range_err_pct": 4976.53,
+        "height_err_pct": 2145.43,
+        "time_err_pct": 369.03,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "保持篮球外形（直径0.24 m、Cd=0.5、迎风面积约0.0452 m²），但质量取乒乓球编号的0.0027 kg，因此阻力参数k约为0.02235/0.62×0.0027≈9.7e-5 m⁻¹，空气阻力相对惯性极小；在15 m/s、60°、无风、起落等高的条件下，轨迹接近真空抛体，射程约19.9 m、最大高度约8.6 m、飞行时间约2.65 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 3,
+        "rate_limits": 2,
+        "tokens": 1025,
+        "latency_s": 0.973,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "atm_01",
+      "category": "atmosphere_high_v",
+      "prompt": "在火星稀薄静止空气中开启空气阻力，用棉花以 20 m/s、45° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 20.0,
+        "angle_deg": 45.0,
+        "environment": "mars",
+        "projectile": "cotton",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.023091,
+      "ref_dt001": {
+        "range_m": 41.73996333942497,
+        "max_height_m": 14.829,
+        "flight_time_s": 5.605,
+        "impact_speed_mps": 9.567,
+        "gravity_mps2": 3.71
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 41.74,
+          "max_height_m": 14.829,
+          "flight_time_s": 5.605,
+          "impact_speed_mps": 9.567,
+          "gravity_mps2": 3.71
+        },
+        "range_err_pct": 0.0001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 6.807
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 20.0,
+        "max_height_m": 5.5,
+        "flight_time_s": 4.2,
+        "range_err_pct": 52.08,
+        "height_err_pct": 62.91,
+        "time_err_pct": 25.07,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "条件为火星静止稀薄空气、开启二次阻力，棉花以20 m/s、45°发射。棉花质量约0.002 kg、直径0.08 m、Cd=1，火星阻力系数k约0.0231，阻力影响显著；按二次阻力数值估算，射程约20 m，最大高度约5.5 m，飞行时间约4.2 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 4,
+        "rate_limits": 3,
+        "tokens": 971,
+        "latency_s": 1.012,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "atm_02",
+      "category": "atmosphere_high_v",
+      "prompt": "在火星开启空气阻力并施加 15 m/s 顺风，用西瓜以 30 m/s、35° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 30.0,
+        "angle_deg": 35.0,
+        "environment": "mars",
+        "projectile": "watermelon",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 15.0
+      },
+      "drag_factor_k": 3.4e-05,
+      "ref_dt001": {
+        "range_m": 227.57728713276467,
+        "max_height_m": 39.837,
+        "flight_time_s": 9.268,
+        "impact_speed_mps": 29.95,
+        "gravity_mps2": 3.71
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 227.577,
+          "max_height_m": 39.837,
+          "flight_time_s": 9.268,
+          "impact_speed_mps": 29.95,
+          "gravity_mps2": 3.71
+        },
+        "range_err_pct": 0.0001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 14.843
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 300.0,
+        "max_height_m": 40.0,
+        "flight_time_s": 16.0,
+        "range_err_pct": 31.82,
+        "height_err_pct": 0.41,
+        "time_err_pct": 72.64,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "火星重力约3.71 m/s²，空气密度约0.0184 kg/m³；西瓜质量4 kg、直径0.2 m，阻力系数约0.47，阻力影响较小。初速30 m/s、35°发射，并叠加15 m/s顺风，使相对空气的水平速度增大，射程和飞行时间较无风略增。估算射程约300 m、最大高度约40 m、飞行时间约16 s。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 986,
+        "latency_s": 0.681,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "atm_03",
+      "category": "atmosphere_high_v",
+      "prompt": "在地球静止空气中开启空气阻力，用实验球以高速 80 m/s、35° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 80.0,
+        "angle_deg": 35.0,
+        "environment": "earth",
+        "projectile": "ball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": 0.0
+      },
+      "drag_factor_k": 0.01,
+      "ref_dt001": {
+        "range_m": 146.3065373406504,
+        "max_height_m": 41.778,
+        "flight_time_s": 5.716,
+        "impact_speed_mps": 25.246,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 146.307,
+          "max_height_m": 41.778,
+          "flight_time_s": 5.716,
+          "impact_speed_mps": 25.246,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0003,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 6.884
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 150.0,
+        "max_height_m": 55.0,
+        "flight_time_s": 7.0,
+        "range_err_pct": 2.52,
+        "height_err_pct": 31.65,
+        "time_err_pct": 22.46,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "保持实验球、地球静止空气、开启二次空气阻力，初速度80 m/s、发射角35°。按球质量0.226 kg、直径0.1 m、Cd 0.47估算，空气阻力会明显缩短射程并降低最大高度，飞行时间也略短于无阻力情况。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 951,
+        "latency_s": 0.602,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    },
+    {
+      "id": "atm_04",
+      "category": "atmosphere_high_v",
+      "prompt": "在地球开启空气阻力并施加 8 m/s 逆风，用棒球以 40 m/s、38.12° 发射，估算射程、最大高度和飞行时间。",
+      "conditions": {
+        "speed_mps": 40.0,
+        "angle_deg": 38.12,
+        "environment": "earth",
+        "projectile": "baseball",
+        "mass_from": null,
+        "drag": true,
+        "wind_mps": -8.0
+      },
+      "drag_factor_k": 0.006188,
+      "ref_dt001": {
+        "range_m": 78.43090603771097,
+        "max_height_m": 22.323,
+        "flight_time_s": 4.242,
+        "impact_speed_mps": 21.38,
+        "gravity_mps2": 9.81
+      },
+      "rk4": {
+        "summary": {
+          "range_m": 78.431,
+          "max_height_m": 22.323,
+          "flight_time_s": 4.242,
+          "impact_speed_mps": 21.38,
+          "gravity_mps2": 9.81
+        },
+        "range_err_pct": 0.0001,
+        "height_err_pct": 0.0,
+        "time_err_pct": 0.0,
+        "latency_ms": 4.476
+      },
+      "prompt_only": {
+        "valid": true,
+        "range_m": 95.0,
+        "max_height_m": 24.0,
+        "flight_time_s": 5.2,
+        "range_err_pct": 21.13,
+        "height_err_pct": 7.51,
+        "time_err_pct": 22.58,
+        "joint_1pct": false,
+        "joint_5pct": false,
+        "joint_20pct": false,
+        "sign_ok": true,
+        "explanation": "棒球以40 m/s、38.12°发射，地球重力9.81 m/s²，开启二次空气阻力，并受8 m/s逆风（相对空气速度增大）。按棒球质量0.145 kg、直径0.073 m、Cd=0.35估算，逆风会明显缩短射程并降低最大高度，飞行时间也略缩短。",
+        "model": "deepseek-v4.1-flash-1017",
+        "attempts": 1,
+        "rate_limits": 0,
+        "tokens": 973,
+        "latency_s": 0.909,
+        "error": null,
+        "first_pass_schema_ok": true,
+        "repaired": false
+      }
+    }
+  ]
+}
